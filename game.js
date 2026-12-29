@@ -1,40 +1,309 @@
+const backdrop = document.getElementById("modal-backdrop");
+const modalContent = document.getElementById("modal-content");
+
 const state = {
+  catPets: 0,
   catDone: false,
   cocoaDone: false,
+  bookStep: 0,
   booksDone: false,
-  chestDone: false,
-  catPets: 0,
-  cocoaStep: 0,
-  bookStep: 0
+  chestDone: false
 };
 
-const modal = document.getElementById("modal");
-const modalTitle = document.getElementById("modalTitle");
-const modalContent = document.getElementById("modalContent");
-const progressText = document.getElementById("progressText");
-const progressFill = document.getElementById("progressFill");
+const bookSequence = ["moon", "heart", "flower"];
 
-function openModal(title, content) {
-  modalTitle.textContent = title;
+function openModal(content) {
   modalContent.innerHTML = content;
-  modal.classList.remove("hidden");
+  backdrop.hidden = false;
 }
 
 function closeModal() {
-  modal.classList.add("hidden");
+  backdrop.hidden = true;
 }
 
-document.getElementById("closeModal").addEventListener("click", closeModal);
+document.getElementById("close-modal").addEventListener("click", closeModal);
 
-modal.addEventListener("click", (event) => {
-  if (event.target === modal) closeModal();
+backdrop.addEventListener("click", (event) => {
+  if (event.target === backdrop) closeModal();
 });
 
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") closeModal();
 });
 
-function updateProgress() {
+document.querySelectorAll("[data-object]").forEach((object) => {
+  object.addEventListener("click", () => {
+    const name = object.dataset.object;
+
+    if (name === "cat") showCat();
+    if (name === "cocoa") showCocoa();
+    if (name === "books") showBooks();
+    if (name === "chest") showChest();
+  });
+});
+
+/* CAT */
+
+function showCat() {
+  if (state.catDone) {
+    openModal(`
+      <div class="modal-icon">🐱</div>
+      <h2>Our Little Friend</h2>
+      <p>The kitty is already very happy. It sends you another little purr!</p>
+      <div class="love-note">
+        "If I could, I'd be right there beside you, giving you the biggest hug. ❤️"
+      </div>
+      <button class="action-button" data-action="close">Aww! ❤️</button>
+    `);
+    return;
+  }
+
+  openModal(`
+    <div class="modal-icon">🐱</div>
+    <h2>A Sleepy Little Cat</h2>
+    <p>This fluffy little friend seems to be waiting for some affection.</p>
+    <p id="cat-progress">Pets: ${state.catPets} / 3</p>
+    <button class="action-button" data-action="pet-cat">Pet the kitty ♡</button>
+    <div class="feedback" id="cat-feedback"></div>
+  `);
+}
+
+function petCat() {
+  if (state.catDone) return;
+
+  state.catPets++;
+
+  const progress = document.getElementById("cat-progress");
+  const feedback = document.getElementById("cat-feedback");
+
+  if (state.catPets < 3) {
+    progress.textContent = `Pets: ${state.catPets} / 3`;
+
+    feedback.textContent = state.catPets === 1
+      ? "Purr... that feels nice! 🥰"
+      : "Prrrr... a little more, please!";
+
+    return;
+  }
+
+  state.catDone = true;
+
+  openModal(`
+    <div class="modal-icon">🐱💌</div>
+    <h2>A Message from the Kitty</h2>
+    <div class="love-note">
+      "My human asked me to remind you that you are loved more than all the fish in the world. And that's A LOT of fish! ❤️"
+    </div>
+    <p>The kitty also found a little clue.</p>
+    <p><strong>The first number is 2.</strong></p>
+    <button class="action-button" data-action="close">Thank you, kitty! ❤️</button>
+  `);
+
+  updateRoom();
+}
+
+/* COCOA */
+
+function showCocoa() {
+  if (state.cocoaDone) {
+    openModal(`
+      <div class="modal-icon">☕</div>
+      <h2>A Little Warmth</h2>
+      <div class="love-note">
+        "I wish I could sit beside you, share this cocoa and steal a few kisses. You deserve all the warmth and comfort in the world. 💋❤️"
+      </div>
+      <p>The mug is warm, just like my hugs would be.</p>
+      <button class="action-button" data-action="close">A little kiss! 💋</button>
+    `);
+    return;
+  }
+
+  state.cocoaDone = true;
+  updateRoom();
+
+  openModal(`
+    <div class="modal-icon">☕💌</div>
+    <h2>A Warm Little Surprise</h2>
+    <p>You pick up the warm mug. There's a tiny folded note underneath it!</p>
+    <div class="love-note">
+      "Hey, my princess. Take a little break, wrap yourself in a blanket and enjoy something warm.
+
+      You don't have to solve everything today. I'm sending you the biggest hug and a thousand kisses. ❤️"
+    </div>
+    <p>There's also a little number written on the back.</p>
+    <p><strong>The second number is 1.</strong></p>
+    <button class="action-button" data-action="close">Thank you, my love ❤️</button>
+  `);
+}
+
+/* CABINET PUZZLE */
+
+function showBooks() {
+  if (state.booksDone) {
+    openModal(`
+      <div class="modal-icon">📚</div>
+      <h2>The Secret Cabinet</h2>
+      <div class="love-note">
+        "Every story is better when I imagine you in it. And my favorite story is the one we're writing together. ❤️"
+      </div>
+      <button class="action-button" data-action="close">I love this story! ❤️</button>
+    `);
+    return;
+  }
+
+  state.bookStep = 0;
+  renderBooks();
+}
+
+function renderBooks() {
+  const symbols = [
+    { id: "moon", label: "🌙 Moon" },
+    { id: "heart", label: "❤️ Heart" },
+    { id: "flower", label: "🌸 Flower" },
+    { id: "star", label: "⭐ Star" }
+  ];
+
+  openModal(`
+    <div class="modal-icon">📚</div>
+    <h2>The Secret Cabinet</h2>
+    <p>A little puzzle is hidden among these books.</p>
+    <div class="love-note">
+      "First comes the night sky, then comes love, and finally a little flower blooms."
+    </div>
+    <p><strong>Choose the symbols in the correct order!</strong></p>
+    <p>Correct choices: ${state.bookStep} / 3</p>
+    <div class="choice-list">
+      ${symbols.map(item => `
+        <button class="choice-button"
+          data-action="book-choice" data-value="${item.id}">
+          ${item.label}
+        </button>
+      `).join("")}
+    </div>
+    <div class="feedback" id="books-feedback"></div>
+  `);
+}
+
+function chooseBook(symbol) {
+  if (symbol === bookSequence[state.bookStep]) {
+    state.bookStep++;
+
+    if (state.bookStep === 3) {
+      state.booksDone = true;
+      updateRoom();
+
+      openModal(`
+        <div class="modal-icon">📖💗</div>
+        <h2>You Found It!</h2>
+        <p>The books move aside and reveal a tiny hidden note.</p>
+        <div class="love-note">
+          "If I could give you one thing in life, I'd give you the ability to see yourself through my eyes. Then you'd know how special you are to me. ❤️"
+        </div>
+        <p><strong>The last number is 3.</strong></p>
+        <button class="action-button" data-action="close">Keep this note ❤️</button>
+      `);
+    } else {
+      renderBooks();
+    }
+  } else {
+    const feedback = document.getElementById("books-feedback");
+    feedback.textContent = "Not quite! Read the little poem again. 🥰";
+  }
+}
+
+/* FINAL CHEST */
+
+function showChest() {
+  if (state.chestDone) {
+    showFinalLetter();
+    return;
+  }
+
+  if (!state.catDone || !state.cocoaDone || !state.booksDone) {
+    openModal(`
+      <div class="modal-icon">🎁</div>
+      <h2>A Little Locked Chest</h2>
+      <p>It seems to need a three-digit code.</p>
+      <div class="love-note">
+        Find the three little clues hidden around the room. The chest can wait for you. ❤️
+      </div>
+      <button class="action-button" data-action="close">I'll be back!</button>
+    `);
+    return;
+  }
+
+  openModal(`
+    <div class="modal-icon">🔐</div>
+    <h2>Open the Little Chest</h2>
+    <p>You found all three clues! Put the numbers together in the order you discovered them.</p>
+    <input class="code-input" id="chest-code" type="text"
+      inputmode="numeric" maxlength="3" placeholder="•••"
+      autocomplete="off" aria-label="Three digit code">
+    <div class="feedback" id="chest-feedback"></div>
+    <button class="action-button" data-action="check-code">Unlock ❤️</button>
+  `);
+
+  setTimeout(() => {
+    const input = document.getElementById("chest-code");
+    if (input) input.focus();
+  }, 50);
+}
+
+function checkCode() {
+  const input = document.getElementById("chest-code");
+  const feedback = document.getElementById("chest-feedback");
+
+  if (input.value.trim() === "213") {
+    state.chestDone = true;
+    updateRoom();
+
+    openModal(`
+      <div class="modal-icon">🎁✨</div>
+      <h2>You Did It, Princess!</h2>
+      <p>The little chest opens...</p>
+      <div class="love-note">
+        There's one last letter waiting for you❤️
+      </div>
+      <button class="action-button" data-action="final-letter">Open my letter 💌</button>
+    `);
+  } else {
+    feedback.textContent = "Not quite! Remember the order of your clues❤️";
+  }
+}
+
+/* FINAL LETTER */
+
+function showFinalLetter() {
+  openModal(`
+    <div class="modal-icon">💌</div>
+    <h2>One Last Letter</h2>
+    <div class="love-note">
+      My sweetest Evie,
+
+      I know that sometimes everything feels like too much. There are days when you're tired, worried, or simply don't have the energy to do anything.
+
+      But I want you to remember something: you don't have to be productive, successful or cheerful all the time to deserve love.
+
+      You don't need to prove anything to me. You don't need to be perfect. You can have bad days, you can rest, you can take your time.
+
+      I'm proud of you, and I believe in you. But even on the days when you don't believe in yourself, I'll still be here, cheering for you and loving you.
+
+      If I were there right now, I'd pull you into my arms, give you a warm cup of cocoa and cover your face with kisses.
+
+      Take a deep breath, my princess. One little step at a time.
+
+      I love you, always❤️
+
+      Your silly Lemon boy💋
+    </div>
+    <p>And remember: you are never alone❤️</p>
+    <button class="action-button" data-action="close">Sending you a big hug! 🫂</button>
+  `);
+}
+
+/* PROGRESS */
+
+function updateRoom() {
   const completed = [
     state.catDone,
     state.cocoaDone,
@@ -42,307 +311,39 @@ function updateProgress() {
     state.chestDone
   ].filter(Boolean).length;
 
-  progressText.textContent = `Little discoveries: ${completed} / 4`;
-  progressFill.style.width = `${completed * 25}%`;
+  document.getElementById("progress-count").textContent =
+    `${completed} / 4 discovered`;
+
+  document.getElementById("progress-fill").style.width =
+    `${completed * 25}%`;
+
+  document.getElementById("progress-note").textContent =
+    completed === 4
+      ? "You found every little surprise. You're so loved!❤️"
+      : "Take your time, princess. There's no rush❤️";
 }
 
-function showCat() {
-  if (state.catDone) {
-    openModal(
-      "Your little friend",
-      `<p>The sleepy kitty is already very happy. 🐾</p>
-       <p class="small-note">And there's a little secret hidden in its paws: your first number is <b>2</b>.</p>`
-    );
-    return;
-  }
+/* BUTTON ACTIONS */
 
-  openModal(
-    "A sleepy little friend",
-    `<p>A tiny, fluffy cat is resting on the bed.</p>
-     <p>It looks like it could use some gentle pets. ❤️</p>
-     <p class="small-note">Tap the button three times to make this kitty happy.</p>
-     <button class="action-button" data-action="pet-cat">Pet the kitty ♡</button>
-     <p id="catCounter" class="small-note">Pets: ${state.catPets} / 3</p>`
-  );
-}
-
-function petCat() {
-  state.catPets++;
-
-  if (state.catPets >= 3) {
-    state.catDone = true;
-    updateProgress();
-
-    openModal(
-      "Purr-fect! ♡",
-      `<p>The kitty is now happily purring.</p>
-       <p>It seems to have left a tiny note just for you...</p>
-       <p><b>Your first number is 2.</b></p>
-       <p class="small-note">Keep it safe, little princess. 💗</p>
-       <button class="action-button" data-action="close">Thank you, kitty!</button>`
-    );
-  } else {
-    const counter = document.getElementById("catCounter");
-    if (counter) counter.textContent = `Pets: ${state.catPets} / 3`;
-  }
-}
-
-function showCocoa() {
-  if (state.cocoaDone) {
-    openModal(
-      "A warm cup of cocoa",
-      `<p>Your cocoa is ready! A little sweetness for a lovely girl. ☕</p>
-       <p class="small-note">Your second number is <b>1</b>.</p>`
-    );
-    return;
-  }
-
-  renderCocoa();
-}
-
-function renderCocoa() {
-  const steps = [
-    {
-      text: "First, what should we pour into the cup?",
-      options: ["Milk", "Ice", "Orange juice"],
-      correct: "Milk"
-    },
-    {
-      text: "Now, let's add the chocolatey goodness!",
-      options: ["Pepper", "Cocoa powder", "Salt"],
-      correct: "Cocoa powder"
-    },
-    {
-      text: "And one final touch?",
-      options: ["Marshmallows", "Pickles", "Mustard"],
-      correct: "Marshmallows"
-    }
-  ];
-
-  const step = steps[state.cocoaStep];
-
-  openModal(
-    "Let's make some cocoa!",
-    `<p>${step.text}</p>
-     ${step.options.map(option =>
-       `<button class="choice-button" data-action="cocoa-choice" data-value="${option}">
-          ${option}
-        </button>`
-     ).join("")}
-     <p class="small-note">No worries if you choose the wrong ingredient. Try again! ♡</p>`
-  );
-}
-
-function chooseCocoa(choice) {
-  const correctAnswers = ["Milk", "Cocoa powder", "Marshmallows"];
-
-  if (choice === correctAnswers[state.cocoaStep]) {
-    state.cocoaStep++;
-
-    if (state.cocoaStep >= correctAnswers.length) {
-      state.cocoaDone = true;
-      updateProgress();
-
-      openModal(
-        "Perfectly cozy! ☕",
-        `<p>You made a delicious cup of hot cocoa!</p>
-         <p>There's a tiny heart-shaped marshmallow floating on top.</p>
-         <p><b>Your second number is 1.</b></p>
-         <p class="small-note">I wish I could share this cup with you. ❤️</p>`
-      );
-    } else {
-      renderCocoa();
-    }
-  } else {
-    openModal(
-      "Hmm, not quite!",
-      `<p>That ingredient doesn't seem right for our cocoa.</p>
-       <p>Let's try again, sweetheart. 💗</p>
-       <button class="action-button" data-action="cocoa-retry">Try again</button>`
-    );
-  }
-}
-
-function showBooks() {
-  if (state.booksDone) {
-    openModal(
-      "A little book secret",
-      `<p>You already solved the bookshelf mystery!</p>
-       <p class="small-note">Your third number is <b>3</b>.</p>`
-    );
-    return;
-  }
-
-  renderBooks();
-}
-
-function renderBooks() {
-  const questions = [
-    {
-      text: "I can be given, shared and kept. I can make two people feel closer, even when they are far apart. What am I?",
-      options: ["A secret", "A heart", "A book"],
-      correct: "A heart"
-    }
-  ];
-
-  const question = questions[state.bookStep];
-
-  openModal(
-    "The bookshelf mystery",
-    `<p>${question.text}</p>
-     ${question.options.map(option =>
-       `<button class="choice-button" data-action="book-choice" data-value="${option}">
-          ${option}
-        </button>`
-     ).join("")}
-     <p class="small-note">Take your time. There's no rush. ♡</p>`
-  );
-}
-
-function chooseBook(choice) {
-  if (choice === "A heart") {
-    state.booksDone = true;
-    updateProgress();
-
-    openModal(
-      "You found it! ❤️",
-      `<p>Some things are worth more than all the books in the world.</p>
-       <p>And here's the last number you need...</p>
-       <p><b>Your third number is 3.</b></p>
-       <p class="small-note">Three little numbers, one little secret. 💗</p>`
-    );
-  } else {
-    openModal(
-      "Not quite!",
-      `<p>Think about something that connects two people, even when they're far away.</p>
-       <button class="action-button" data-action="books-retry">Try again</button>`
-    );
-  }
-}
-
-function showChest() {
-  if (!state.catDone || !state.cocoaDone || !state.booksDone) {
-    openModal(
-      "A little locked chest",
-      `<p>The chest is locked with a three-digit code.</p>
-       <p>Maybe the kitty, the cocoa and the bookshelf have left you some clues?</p>
-       <p class="small-note">Explore the room and collect all three numbers first. ♡</p>`
-    );
-    return;
-  }
-
-  if (state.chestDone) {
-    showFinalLetter();
-    return;
-  }
-
-  openModal(
-    "The little treasure chest",
-    `<p>You found all three numbers!</p>
-     <p>Put them together in the right order to open the chest.</p>
-     <p class="small-note">A little hint: Cat → Cocoa → Books</p>
-     <input class="code-input" id="codeInput" type="text"
-       inputmode="numeric" maxlength="3" placeholder="•••"
-       aria-label="Three digit code">
-     <button class="action-button" data-action="check-code">Unlock ♡</button>
-     <p id="codeMessage" class="small-note"></p>`
-  );
-}
-
-function checkCode() {
-  const input = document.getElementById("codeInput");
-  const message = document.getElementById("codeMessage");
-
-  if (!input) return;
-
-  if (input.value.trim() === "213") {
-    state.chestDone = true;
-    updateProgress();
-
-    openModal(
-      "Click! It's open! ✨",
-      `<p>Inside the chest, you find a little letter...</p>
-       <p>It has your name written on it.</p>
-       <button class="action-button" data-action="final-letter">Open your letter ❤️</button>`
-    );
-  } else {
-    message.textContent = "Not quite! The clues are still there to help you. ♡";
-  }
-}
-
-function showFinalLetter() {
-  openModal(
-    "A letter just for you",
-    `<div class="letter">
-      <p><b>My sweetest Evie,</b></p>
-
-      <p>I know that sometimes everything feels like too much.
-      There are days when you're tired, worried, or simply don't
-      have the energy to do anything.</p>
-
-      <p>But I want you to remember something: you don't have to be
-      productive, successful or cheerful all the time to deserve love.</p>
-
-      <p>You don't need to prove anything to me. You don't need to be
-      perfect. You can have bad days, you can rest, you can take your time.</p>
-
-      <p>I'm proud of you, and I believe in you. But even on the days
-      when you don't believe in yourself, I'll still be here, cheering
-      for you and loving you.</p>
-
-      <p>If I were there right now, I'd pull you into my arms,
-      give you a warm cup of cocoa and cover your face with kisses.</p>
-
-      <p>Take a deep breath, my princess. One little step at a time.</p>
-
-      <p><b>I love you, always. ❤️</b></p>
-
-      <p>Your silly Russian boy 💋</p>
-    </div>
-    <button class="action-button" data-action="close">A big hug for you ❤️</button>`
-  );
-}
-
-// One click handler for all modal buttons.
 document.addEventListener("click", (event) => {
   const button = event.target.closest("[data-action]");
   if (!button) return;
 
   const action = button.dataset.action;
+  const value = button.dataset.value;
 
+  if (action === "close") closeModal();
   if (action === "pet-cat") petCat();
-  if (action === "cocoa-choice") chooseCocoa(button.dataset.value);
-  if (action === "cocoa-retry") renderCocoa();
-  if (action === "book-choice") chooseBook(button.dataset.value);
-  if (action === "books-retry") renderBooks();
+  if (action === "book-choice") chooseBook(value);
   if (action === "check-code") checkCode();
   if (action === "final-letter") showFinalLetter();
-  if (action === "close") closeModal();
 });
 
-// Click directly on the illustrated objects.
-document.querySelector(".room").addEventListener("click", (event) => {
-  const object = event.target.closest("[data-object]");
-  if (!object) return;
-
-  const actions = {
-    cat: showCat,
-    cocoa: showCocoa,
-    books: showBooks,
-    chest: showChest
-  };
-
-  actions[object.dataset.object]?.();
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" &&
+      document.getElementById("chest-code")) {
+    checkCode();
+  }
 });
 
-// Keyboard support for the room objects.
-document.querySelectorAll(".hotspot").forEach((object) => {
-  object.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      object.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    }
-  });
-});
-
-updateProgress();
+updateRoom();
