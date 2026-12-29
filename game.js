@@ -1,3 +1,4 @@
+const scene = document.getElementById("scene");
 const backdrop = document.getElementById("modal-backdrop");
 const modalContent = document.getElementById("modal-content");
 
@@ -31,15 +32,27 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") closeModal();
 });
 
-document.querySelectorAll("[data-object]").forEach((object) => {
-  object.addEventListener("click", () => {
-    const name = object.dataset.object;
+/* ROOM INTERACTIONS */
 
-    if (name === "cat") showCat();
-    if (name === "cocoa") showCocoa();
-    if (name === "books") showBooks();
-    if (name === "chest") showChest();
-  });
+scene.addEventListener("click", (event) => {
+  const object = event.target.closest("[data-object]");
+
+  if (!object || !scene.contains(object)) return;
+
+  switch (object.dataset.object) {
+    case "cat":
+      showCat();
+      break;
+    case "cocoa":
+      showCocoa();
+      break;
+    case "books":
+      showBooks();
+      break;
+    case "chest":
+      showChest();
+      break;
+  }
 });
 
 /* CAT */
@@ -63,7 +76,9 @@ function showCat() {
     <h2>A Sleepy Little Cat</h2>
     <p>This fluffy little friend seems to be waiting for some affection.</p>
     <p id="cat-progress">Pets: ${state.catPets} / 3</p>
-    <button class="action-button" data-action="pet-cat">Pet the kitty ♡</button>
+    <button class="action-button" data-action="pet-cat">
+      Pet the kitty ♡
+    </button>
     <div class="feedback" id="cat-feedback"></div>
   `);
 }
@@ -73,10 +88,10 @@ function petCat() {
 
   state.catPets++;
 
-  const progress = document.getElementById("cat-progress");
-  const feedback = document.getElementById("cat-feedback");
-
   if (state.catPets < 3) {
+    const progress = document.getElementById("cat-progress");
+    const feedback = document.getElementById("cat-feedback");
+
     progress.textContent = `Pets: ${state.catPets} / 3`;
 
     feedback.textContent = state.catPets === 1
@@ -87,6 +102,7 @@ function petCat() {
   }
 
   state.catDone = true;
+  updateRoom();
 
   openModal(`
     <div class="modal-icon">🐱💌</div>
@@ -96,10 +112,10 @@ function petCat() {
     </div>
     <p>The kitty also found a little clue.</p>
     <p><strong>The first number is 2.</strong></p>
-    <button class="action-button" data-action="close">Thank you, kitty! ❤️</button>
+    <button class="action-button" data-action="close">
+      Thank you, kitty! ❤️
+    </button>
   `);
-
-  updateRoom();
 }
 
 /* COCOA */
@@ -112,8 +128,9 @@ function showCocoa() {
       <div class="love-note">
         "I wish I could sit beside you, share this cocoa and steal a few kisses. You deserve all the warmth and comfort in the world. 💋❤️"
       </div>
-      <p>The mug is warm, just like my hugs would be.</p>
-      <button class="action-button" data-action="close">A little kiss! 💋</button>
+      <button class="action-button" data-action="close">
+        A little kiss! 💋
+      </button>
     `);
     return;
   }
@@ -132,7 +149,9 @@ function showCocoa() {
     </div>
     <p>There's also a little number written on the back.</p>
     <p><strong>The second number is 1.</strong></p>
-    <button class="action-button" data-action="close">Thank you, my love ❤️</button>
+    <button class="action-button" data-action="close">
+      Thank you, my love ❤️
+    </button>
   `);
 }
 
@@ -146,7 +165,9 @@ function showBooks() {
       <div class="love-note">
         "Every story is better when I imagine you in it. And my favorite story is the one we're writing together. ❤️"
       </div>
-      <button class="action-button" data-action="close">I love this story! ❤️</button>
+      <button class="action-button" data-action="close">
+        I love this story! ❤️
+      </button>
     `);
     return;
   }
@@ -175,7 +196,8 @@ function renderBooks() {
     <div class="choice-list">
       ${symbols.map(item => `
         <button class="choice-button"
-          data-action="book-choice" data-value="${item.id}">
+          data-action="book-choice"
+          data-value="${item.id}">
           ${item.label}
         </button>
       `).join("")}
@@ -200,18 +222,22 @@ function chooseBook(symbol) {
           "If I could give you one thing in life, I'd give you the ability to see yourself through my eyes. Then you'd know how special you are to me. ❤️"
         </div>
         <p><strong>The last number is 3.</strong></p>
-        <button class="action-button" data-action="close">Keep this note ❤️</button>
+        <button class="action-button" data-action="close">
+          Keep this note ❤️
+        </button>
       `);
     } else {
       renderBooks();
     }
   } else {
     const feedback = document.getElementById("books-feedback");
-    feedback.textContent = "Not quite! Read the little poem again. 🥰";
+    if (feedback) {
+      feedback.textContent = "Not quite! Read the little poem again. 🥰";
+    }
   }
 }
 
-/* FINAL CHEST */
+/* CHEST */
 
 function showChest() {
   if (state.chestDone) {
@@ -227,7 +253,9 @@ function showChest() {
       <div class="love-note">
         Find the three little clues hidden around the room. The chest can wait for you. ❤️
       </div>
-      <button class="action-button" data-action="close">I'll be back!</button>
+      <button class="action-button" data-action="close">
+        I'll be back!
+      </button>
     `);
     return;
   }
@@ -236,22 +264,22 @@ function showChest() {
     <div class="modal-icon">🔐</div>
     <h2>Open the Little Chest</h2>
     <p>You found all three clues! Put the numbers together in the order you discovered them.</p>
-    <input class="code-input" id="chest-code" type="text"
-      inputmode="numeric" maxlength="3" placeholder="•••"
-      autocomplete="off" aria-label="Three digit code">
+    <input class="code-input" id="chest-code"
+      type="text" inputmode="numeric" maxlength="3"
+      placeholder="•••" autocomplete="off"
+      aria-label="Three digit code">
     <div class="feedback" id="chest-feedback"></div>
-    <button class="action-button" data-action="check-code">Unlock ❤️</button>
+    <button class="action-button" data-action="check-code">
+      Unlock ❤️
+    </button>
   `);
-
-  setTimeout(() => {
-    const input = document.getElementById("chest-code");
-    if (input) input.focus();
-  }, 50);
 }
 
 function checkCode() {
   const input = document.getElementById("chest-code");
   const feedback = document.getElementById("chest-feedback");
+
+  if (!input || !feedback) return;
 
   if (input.value.trim() === "213") {
     state.chestDone = true;
@@ -262,12 +290,15 @@ function checkCode() {
       <h2>You Did It, Princess!</h2>
       <p>The little chest opens...</p>
       <div class="love-note">
-        There's one last letter waiting for you❤️
+        There's one last letter waiting for you. ❤️
       </div>
-      <button class="action-button" data-action="final-letter">Open my letter 💌</button>
+      <button class="action-button" data-action="final-letter">
+        Open my letter 💌
+      </button>
     `);
   } else {
-    feedback.textContent = "Not quite! Remember the order of your clues❤️";
+    feedback.textContent =
+      "Not quite! Remember the order of your clues. ❤️";
   }
 }
 
@@ -292,12 +323,14 @@ function showFinalLetter() {
 
       Take a deep breath, my princess. One little step at a time.
 
-      I love you, always❤️
+      I love you, always. ❤️
 
-      Your silly Lemon boy💋
+      Your silly Russian boy 💋
     </div>
-    <p>And remember: you are never alone❤️</p>
-    <button class="action-button" data-action="close">Sending you a big hug! 🫂</button>
+    <p>And remember: you are never alone. ❤️</p>
+    <button class="action-button" data-action="close">
+      Sending you a big hug! 🫂
+    </button>
   `);
 }
 
@@ -319,29 +352,41 @@ function updateRoom() {
 
   document.getElementById("progress-note").textContent =
     completed === 4
-      ? "You found every little surprise. You're so loved!❤️"
-      : "Take your time, princess. There's no rush❤️";
+      ? "You found every little surprise. You're so loved! ❤️"
+      : "Take your time, princess. There's no rush. ❤️";
 }
 
-/* BUTTON ACTIONS */
+/* MODAL ACTIONS */
 
-document.addEventListener("click", (event) => {
+modalContent.addEventListener("click", (event) => {
   const button = event.target.closest("[data-action]");
   if (!button) return;
 
   const action = button.dataset.action;
   const value = button.dataset.value;
 
-  if (action === "close") closeModal();
-  if (action === "pet-cat") petCat();
-  if (action === "book-choice") chooseBook(value);
-  if (action === "check-code") checkCode();
-  if (action === "final-letter") showFinalLetter();
+  switch (action) {
+    case "close":
+      closeModal();
+      break;
+    case "pet-cat":
+      petCat();
+      break;
+    case "book-choice":
+      chooseBook(value);
+      break;
+    case "check-code":
+      checkCode();
+      break;
+    case "final-letter":
+      showFinalLetter();
+      break;
+  }
 });
 
-document.addEventListener("keydown", (event) => {
+modalContent.addEventListener("keydown", (event) => {
   if (event.key === "Enter" &&
-      document.getElementById("chest-code")) {
+      event.target.id === "chest-code") {
     checkCode();
   }
 });
