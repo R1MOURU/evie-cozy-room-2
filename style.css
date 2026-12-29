@@ -1,0 +1,286 @@
+
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --pink: #e9a5ad;
+  --deep-pink: #bd7885;
+  --cream: #fff8f1;
+  --text: #765b57;
+  --muted: #a68b83;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at top, #fffaf5 0%, #f9e9e3 75%);
+  color: var(--text);
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.game {
+  width: min(100% - 28px, 960px);
+  margin: 0 auto;
+  padding: 30px 0 24px;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.eyebrow {
+  color: #c28b8d;
+  font: 11px Arial, sans-serif;
+  letter-spacing: 3px;
+  margin-bottom: 9px;
+}
+
+h1 {
+  margin: 0;
+  color: #a96f79;
+  font-size: clamp(27px, 5vw, 42px);
+  font-weight: normal;
+}
+
+.subtitle {
+  margin: 9px 0 0;
+  color: #a88b83;
+  font-size: 15px;
+}
+
+.room-frame {
+  overflow: hidden;
+  border: 7px solid #fffaf5;
+  border-radius: 18px;
+  background: #fff8f1;
+  box-shadow: 0 12px 35px rgba(145, 100, 84, .13);
+}
+
+.room {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hotspot {
+  cursor: pointer;
+  outline: none;
+  transition: filter .2s ease;
+}
+
+.hotspot:hover,
+.hotspot:focus-visible {
+  filter: drop-shadow(0 0 7px rgba(255, 255, 255, .95))
+          drop-shadow(0 0 5px rgba(218, 135, 151, .65));
+}
+
+.hit-area {
+  fill: transparent;
+  pointer-events: all;
+}
+
+.progress-area {
+  width: min(100%, 560px);
+  margin: 22px auto 0;
+  padding: 0 8px;
+}
+
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #a77c79;
+  font: 13px Arial, sans-serif;
+  margin-bottom: 9px;
+}
+
+.progress-track {
+  height: 9px;
+  background: #f0d9d3;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, #e8a4ad, #efc1ae);
+  border-radius: inherit;
+  transition: width .4s ease;
+}
+
+.footer-note {
+  text-align: center;
+  font-size: 13px;
+  color: #b3938b;
+  margin-top: 13px;
+}
+
+/* Modal */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(91, 65, 60, .38);
+  backdrop-filter: blur(5px);
+}
+
+.modal.hidden {
+  display: none;
+}
+
+.modal-card {
+  position: relative;
+  width: min(100%, 440px);
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 30px 25px 27px;
+  border: 3px solid #fff;
+  border-radius: 22px;
+  background: #fffaf5;
+  box-shadow: 0 18px 60px rgba(70, 45, 40, .2);
+  text-align: center;
+  animation: appear .22s ease-out;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.close-button {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  border: 0;
+  background: transparent;
+  color: #b88d87;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+.modal-heart {
+  color: #e4a0a9;
+  font-size: 30px;
+  line-height: 1;
+  margin-bottom: 10px;
+}
+
+.modal-card h2 {
+  margin: 0 20px 14px;
+  color: #a96f79;
+  font-size: 25px;
+  font-weight: normal;
+}
+
+.modal-card p {
+  color: #806862;
+  font-size: 16px;
+  line-height: 1.65;
+  margin: 10px 0 17px;
+}
+
+.modal-card .small-note {
+  color: #b18f88;
+  font-size: 13px;
+}
+
+.action-button,
+.choice-button {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  padding: 13px 16px;
+  border: 1px solid #edc4c5;
+  border-radius: 13px;
+  background: #fff0ed;
+  color: #9c6971;
+  font: 15px Georgia, serif;
+  cursor: pointer;
+  transition: background .2s, transform .2s;
+}
+
+.action-button {
+  background: #e9aab2;
+  color: white;
+  border-color: #e9aab2;
+}
+
+.action-button:hover,
+.choice-button:hover {
+  background: #f5d6d5;
+  transform: translateY(-1px);
+}
+
+.action-button:hover {
+  background: #df929f;
+}
+
+.code-input {
+  width: 150px;
+  padding: 12px;
+  border: 2px solid #edc4c5;
+  border-radius: 12px;
+  background: white;
+  color: #765b57;
+  text-align: center;
+  font: 24px Georgia, serif;
+  letter-spacing: 8px;
+  outline: none;
+}
+
+.letter {
+  text-align: left;
+  white-space: normal;
+}
+
+.letter p {
+  margin: 0 0 13px;
+}
+
+@media (max-width: 600px) {
+  .game {
+    width: calc(100% - 16px);
+    padding-top: 22px;
+  }
+
+  .header {
+    margin-bottom: 14px;
+  }
+
+  .room-frame {
+    border-width: 4px;
+    border-radius: 12px;
+  }
+
+  .progress-area {
+    margin-top: 16px;
+  }
+
+  .modal-card {
+    padding: 27px 19px 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
