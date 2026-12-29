@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fff1f3">
-  <title>Evie's Little Place of Love</title>
+  <title>Evie's Cozy Room</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,109 +12,94 @@
     <header class="top">
       <div class="eyebrow">A LITTLE SURPRISE FOR YOU</div>
       <h1>Evie's Cozy Room <span>♡</span></h1>
-      <p class="subtitle">A little place where you are always loved.</p>
+      <p>A little place where you are always loved.</p>
     </header>
 
     <section class="room">
-      <div class="scene">
+      <div class="scene" id="scene">
 
-        <!-- Snowy window -->
+        <div class="wall-picture">♡</div>
+
+        <!-- Window -->
         <div class="window">
-          <div class="window-frame">
-            <div class="snow-sky">
-              <span class="snowflake s1">❄</span>
-              <span class="snowflake s2">❅</span>
-              <span class="snowflake s3">❄</span>
-              <span class="snowflake s4">❅</span>
-              <span class="snowflake s5">❄</span>
-              <span class="snowflake s6">❅</span>
-              <span class="snowflake s7">❄</span>
-              <span class="snowflake s8">❅</span>
-              <span class="moon">☾</span>
-            </div>
-            <div class="window-cross vertical"></div>
-            <div class="window-cross horizontal"></div>
+          <div class="window-sky">
+            <span class="moon">☾</span>
+            <span class="snow s1">❄</span>
+            <span class="snow s2">❅</span>
+            <span class="snow s3">❄</span>
+            <span class="snow s4">❅</span>
+            <span class="snow s5">❄</span>
+            <span class="snow s6">❅</span>
+            <span class="snow s7">❄</span>
           </div>
+          <div class="window-frame-v"></div>
+          <div class="window-frame-h"></div>
           <div class="window-sill"></div>
         </div>
 
-        <!-- Wall decorations -->
-        <div class="wall-heart heart-one">♡</div>
-        <div class="wall-heart heart-two">♡</div>
-        <div class="wall-picture">♡</div>
-
         <!-- Cabinet -->
-        <div class="cabinet">
-          <div class="cabinet-top"></div>
-          <div class="cabinet-shelves">
-            <div class="cabinet-shelf shelf-one">
-              <span class="mini-book pink"></span>
-              <span class="mini-book yellow"></span>
-              <span class="mini-book lilac"></span>
-              <span class="mini-book mint"></span>
-              <span class="mini-book coral"></span>
-            </div>
-            <div class="cabinet-shelf shelf-two">
-              <span class="mini-book yellow"></span>
-              <span class="mini-book lilac"></span>
-              <span class="shelf-flower">🌷</span>
-            </div>
-          </div>
-          <div class="cabinet-doors">
-            <div class="door"><span>•</span></div>
-            <div class="door"><span>•</span></div>
-          </div>
-          <div class="cabinet-feet"></div>
-        </div>
-
-        <!-- Cat -->
-        <button class="hotspot cat-hotspot" data-object="cat"
-          aria-label="Pet the cat">
-          <span class="cat-emoji">🐱</span>
-          <span class="hotspot-label">Sleepy Cat</span>
+        <button class="object cabinet" data-object="books"
+          aria-label="Explore the cabinet">
+          <span class="cabinet-top"></span>
+          <span class="cabinet-inside">
+            <span class="shelf shelf-top">
+              <i class="book pink"></i>
+              <i class="book yellow"></i>
+              <i class="book lilac"></i>
+              <i class="book mint"></i>
+              <i class="book coral"></i>
+            </span>
+            <span class="shelf shelf-bottom">
+              <i class="book yellow"></i>
+              <i class="book lilac"></i>
+              <i class="plant">🌷</i>
+            </span>
+          </span>
+          <span class="cabinet-doors">
+            <i class="door"><b></b></i>
+            <i class="door"><b></b></i>
+          </span>
+          <span class="cabinet-label">THE SECRET CABINET</span>
         </button>
 
-        <!-- Cabinet puzzle interaction -->
-        <button class="hotspot cabinet-hotspot" data-object="books"
-          aria-label="Explore the cabinet">
-          <span class="hotspot-label">Explore the cabinet</span>
+        <!-- Cat -->
+        <button class="object cat" data-object="cat"
+          aria-label="Pet the sleepy cat">
+          <span class="cat-art">🐱</span>
+          <span class="object-label">Sleepy Cat</span>
         </button>
 
         <!-- Table -->
         <div class="table">
           <div class="table-top">
-            <span class="table-flower">🌸</span>
+            <span class="table-decoration">🌸</span>
           </div>
           <div class="table-leg left"></div>
           <div class="table-leg right"></div>
         </div>
 
-        <!-- Cocoa mug -->
-        <button class="hotspot mug-hotspot" data-object="cocoa"
+        <!-- Cocoa -->
+        <button class="object cocoa" data-object="cocoa"
           aria-label="Pick up the cocoa mug">
-          <span class="mug-steam">
-            <i></i><i></i><i></i>
-          </span>
-          <span class="mug-cup">☕</span>
-          <span class="hotspot-label">Hot Cocoa</span>
+          <span class="steam"><i></i><i></i><i></i></span>
+          <span class="mug">☕</span>
+          <span class="object-label">Hot Cocoa</span>
         </button>
 
-        <!-- Final chest -->
-        <div class="chest">
-          <div class="chest-lid"></div>
-          <div class="chest-body">
-            <span class="chest-heart">♥</span>
-            <span class="chest-lock">●</span>
-          </div>
-        </div>
-
-        <button class="hotspot chest-hotspot" data-object="chest"
+        <!-- Chest -->
+        <button class="object chest" data-object="chest"
           aria-label="Open the little chest">
-          <span class="hotspot-label">Little Chest</span>
+          <span class="chest-lid"></span>
+          <span class="chest-body">
+            <i class="chest-heart">♥</i>
+            <i class="chest-lock"></i>
+          </span>
+          <span class="object-label">Little Chest</span>
         </button>
 
+        <!-- Floor -->
         <div class="floor"></div>
-        <div class="scene-caption">♡ A LITTLE ROOM FULL OF LOVE ♡</div>
+        <div class="floor-caption">♡ HOME IS WHERE LOVE IS ♡</div>
       </div>
     </section>
 
@@ -126,18 +111,16 @@
       <div class="progress-track">
         <div class="progress-fill" id="progress-fill"></div>
       </div>
-      <p class="progress-note" id="progress-note">
-        Take your time, princess. There's no rush❤️
-      </p>
+      <p id="progress-note">Take your time, princess. There's no rush. ❤️</p>
     </section>
 
     <footer>Made with love, just for you <span>♥</span></footer>
   </main>
 
   <div class="modal-backdrop" id="modal-backdrop" hidden>
-    <section class="modal" role="dialog" aria-modal="true"
-      aria-labelledby="modal-title">
-      <button class="close-button" id="close-modal" aria-label="Close">×</button>
+    <section class="modal" role="dialog" aria-modal="true">
+      <button class="close-button" id="close-modal"
+        aria-label="Close">×</button>
       <div id="modal-content"></div>
     </section>
   </div>
